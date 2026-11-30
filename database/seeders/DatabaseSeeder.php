@@ -82,5 +82,24 @@ class DatabaseSeeder extends Seeder
 				}
 			}
 		);
+		if (DB::getDriverName() === 'pgsql') {
+			$this->syncSequences();
+		}
+	}
+
+	private function syncSequences(): void
+	{
+		$tables = ['users', 'products', 'sizes', 'stock_items', 'orders', 'order_items'];
+
+		foreach ($tables as $table) {
+			DB::select("
+				SELECT setval(
+					pg_get_serial_sequence('$table', 'id'),
+					COALESCE(MAX(id), 1),
+					MAX(id) IS NOT NULL
+				)
+				FROM $table
+			");
+		}
 	}
 }

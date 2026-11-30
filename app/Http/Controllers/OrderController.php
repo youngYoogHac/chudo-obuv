@@ -12,7 +12,7 @@ class OrderController extends Controller
 	public function index(Request $r)
 	{
 		$q = Order::withCount('items')->orderByDesc('ordered_at')->orderByDesc('id');
-		if (!$r->user()->isStaff()) {
+		if (!$r->attributes->get('shop.is_staff', false)) {
 			$q->where('user_id', $r->user()->id);
 		}
 		$orders = $q->paginate(5)->withQueryString();
@@ -23,9 +23,8 @@ class OrderController extends Controller
 		return Inertia::render('Shop/Orders', ['orders' => $orders]);
 	}
 
-	public function show(Request $r, Order $order)
+	public function show(Order $order)
 	{
-		abort_unless($r->user()->isStaff() || $order->user_id === $r->user()->id, 403);
 		return Inertia::render(
 			'Shop/OrderShow',
 			[
@@ -58,15 +57,13 @@ class OrderController extends Controller
 		);
 	}
 
-	public function create(Request $r)
+	public function create()
 	{
-		abort_unless($r->user()->isStaff(), 403);
 		return $this->editor();
 	}
 
-	public function edit(Request $r, Order $order)
+	public function edit(Order $order)
 	{
-		abort_unless($r->user()->isAdmin(), 403);
 		return $this->editor($order);
 	}
 
@@ -88,7 +85,6 @@ class OrderController extends Controller
 
 	public function store(Request $r, OrderService $service)
 	{
-		abort_unless($r->user()->isStaff(), 403);
 		[$client, $items] = $this->validated($r);
 		$order = $service->save($client, $items);
 		return redirect()->route('orders.show', $order);
@@ -96,15 +92,13 @@ class OrderController extends Controller
 
 	public function update(Request $r, Order $order, OrderService $service)
 	{
-		abort_unless($r->user()->isAdmin(), 403);
 		[$client, $items] = $this->validated($r, $order);
 		$service->save($client, $items, $order);
 		return redirect()->route('orders.show', $order);
 	}
 
-	public function destroy(Request $r, Order $order, OrderService $service)
+	public function destroy(Order $order, OrderService $service)
 	{
-		abort_unless($r->user()->isStaff(), 403);
 		$service->delete($order);
 		return redirect()->route('orders.index');
 	}

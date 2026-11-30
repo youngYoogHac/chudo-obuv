@@ -26,16 +26,6 @@ class User extends Authenticatable
 		return ['email_verified_at' => 'datetime', 'password' => 'hashed'];
 	}
 
-	public function isStaff(): bool
-	{
-		return in_array($this->role, ['admin', 'manager'], true);
-	}
-
-	public function isAdmin(): bool
-	{
-		return $this->role === 'admin';
-	}
-
 	public function orders()
 	{
 		return $this->hasMany(Order::class);

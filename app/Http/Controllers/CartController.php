@@ -38,8 +38,9 @@ class CartController extends Controller
 			'Shop/Cart',
 			[
 				'items' => $items,
-				'clients' => $r->user()->isStaff() ? User::where('role', 'customer')
-					->orderBy('name')->get(['id', 'name']) : []
+				'clients' => $r->attributes->get('shop.is_staff', false)
+					? User::where('role', 'customer')->orderBy('name')->get(['id', 'name'])
+					: []
 			]
 		);
 	}
@@ -85,7 +86,7 @@ class CartController extends Controller
 			throw ValidationException::withMessages(['items' => 'Корзина пуста.']);
 		}
 		$client = $r->user();
-		if ($client->isStaff() && $r->filled('user_id')) {
+		if ($r->attributes->get('shop.is_staff', false) && $r->filled('user_id')) {
 			$d = $r->validate(['user_id' => 'required|integer|exists:users,id']);
 			$client = User::where('role', 'customer')->findOrFail($d['user_id']);
 		}
